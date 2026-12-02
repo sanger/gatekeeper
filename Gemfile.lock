@@ -224,6 +224,7 @@ GEM
       racc (~> 1.4)
     oj (3.17.8)
       bigdecimal (>= 3.0)
+    ostruct (0.6.3)
     parallel (2.3.0)
     parser (3.3.14.0)
       ast (~> 2.4.1)
@@ -428,6 +429,7 @@ DEPENDENCIES
   mocha
   mutex_m
   oj (~> 3.13)
+  ostruct
   pmb-client (= 0.1.0)!
   pry-rails
   puma
