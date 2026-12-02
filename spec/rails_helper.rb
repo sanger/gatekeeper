@@ -36,12 +36,45 @@ Capybara.register_driver :headless_chrome do |app|
   Capybara::Selenium::Driver.new(app, browser: :chrome, options:)
 end
 
+# Workaround for Chrome 158 rejecting wildcard origins
+# Remove when upgrading to a fixed Capybara release.
+# https://github.com/teamcapybara/capybara/pull/2868
+# rubocop:disable-next Metrics/MethodLength
+module ClearStorageWithoutWildcardOrigin
+  private
+
+  def execute_cdp(cmd, params = {})
+    return super unless cmd == 'Storage.clearDataForOrigin' &&
+                        params[:origin] == '*'
+
+    types = params[:storageTypes].to_s.split(',')
+
+    super('Network.clearBrowserCookies') if types.delete('cookies')
+
+    origin = Capybara.current_session.server&.base_url
+
+    return unless origin && types.any?
+
+    super(
+      cmd,
+      params.merge(
+        origin: origin,
+        storageTypes: types.join(',')
+      )
+    )
+  end
+end
+
+Capybara::Selenium::Driver::ChromeDriver.prepend(
+  ClearStorageWithoutWildcardOrigin
+)
+
 Capybara.default_driver = :rack_test
 Capybara.javascript_driver = :headless_chrome
 Capybara.default_max_wait_time = 5
 
 RSpec.configure do |config|
-  config.fixture_path = Rails.root.join('test/fixtures').to_s
+  config.fixture_paths = [Rails.root.join('test/fixtures').to_s]
   config.use_transactional_fixtures = true
   config.infer_spec_type_from_file_location!
   config.filter_rails_from_backtrace!
