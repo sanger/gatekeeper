@@ -39,6 +39,7 @@ end
 # Workaround for Chrome 158 rejecting wildcard origins
 # Remove when upgrading to a fixed Capybara release.
 # https://github.com/teamcapybara/capybara/pull/2868
+# rubocop:disable-next Metrics/MethodLength
 module ClearStorageWithoutWildcardOrigin
   private
 
@@ -52,15 +53,15 @@ module ClearStorageWithoutWildcardOrigin
 
     origin = Capybara.current_session.server&.base_url
 
-    if origin && types.any?
-      super(
-        cmd,
-        params.merge(
-          origin: origin,
-          storageTypes: types.join(',')
-        )
+    return unless origin && types.any?
+
+    super(
+      cmd,
+      params.merge(
+        origin: origin,
+        storageTypes: types.join(',')
       )
-    end
+    )
   end
 end
 
