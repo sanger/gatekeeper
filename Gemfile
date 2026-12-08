@@ -13,7 +13,6 @@ gem 'exception_notification'
 gem 'faraday' # used for Sequencescape health check
 gem 'hashie'
 gem 'jquery-rails'
-gem 'json', '< 3.2' # json 3.2.0 breaks Sprockets::Manifest (create_additions keyword)
 gem 'json_api_client'
 gem 'mutex_m'
 gem 'oj', '~> 3.13'
